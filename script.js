@@ -5,45 +5,27 @@ document.getElementById("title").innerText = category;
 
 const gallery = document.getElementById("gallery");
 
-let images = [];
-let current = 0;
+fetch(`images/${category}/`)
+.then(res => res.text())
+.then(text => {
 
-for(let i=1;i<=50;i++){
+const parser = new DOMParser();
+const html = parser.parseFromString(text,"text/html");
+
+const links = html.querySelectorAll("a");
+
+links.forEach(link => {
+
+if(link.href.match(/\.(jpg|jpeg|png|webp)$/)){
 
 let img = document.createElement("img");
-img.src = "images/"+category+"/"+category+i+".jpg";
 
-img.onerror = function(){this.remove();}
-
-img.onclick = function(){
-current = images.indexOf(img.src);
-openViewer();
-}
+img.src = link.href;
 
 gallery.appendChild(img);
 
-images.push(img.src);
-
 }
 
-const viewer = document.getElementById("viewer");
-const viewerImg = document.getElementById("viewerImg");
+});
 
-function openViewer(){
-viewer.style.display="block";
-viewerImg.src = images[current];
-}
-
-document.getElementById("close").onclick = ()=> viewer.style.display="none";
-
-document.getElementById("next").onclick = ()=>{
-current = (current+1)%images.length;
-viewerImg.src = images[current];
-}
-
-document.getElementById("prev").onclick = ()=>{
-current = (current-1+images.length)%images.length;
-viewerImg.src = images[current];
-}
-
-document.addEventListener("contextmenu", e => e.preventDefault());
+});
